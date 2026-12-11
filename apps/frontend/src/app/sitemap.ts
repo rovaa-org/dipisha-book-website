@@ -21,7 +21,7 @@ async function getPublishedPosts(): Promise<Post[]> {
   try {
     // Static exports are built once, so make sure the fetch cannot be served
     // from a stale Next.js build cache entry.
-    const res = await fetch(`${apiUrl}/api/published-posts?build=${Date.now()}`);
+    const res = await fetch(`${apiUrl}/api/published-posts?fields=meta&build=${Date.now()}`);
     if (!res.ok) return [];
     return (await res.json()) as Post[];
   } catch {

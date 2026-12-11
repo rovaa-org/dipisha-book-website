@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       modifiedTime: post.updatedAt,
       images: post.coverImageUrl
         ? [{ url: post.coverImageUrl, alt: title }]
-        : [{ url: "/logo.png", width: 932, height: 932, alt: "Dipisha Kalura" }],
+        : [{ url: "/logo.png", width: 800, height: 800, alt: "Dipisha Kalura" }],
     },
     twitter: {
       card: post.coverImageUrl ? "summary_large_image" : "summary",
@@ -60,7 +60,7 @@ export async function generateStaticParams() {
   try {
     // Static exports are built once, so make sure the fetch cannot be served
     // from a stale Next.js build cache entry.
-    const res = await fetch(`${apiUrl}/api/published-posts?build=${Date.now()}`);
+    const res = await fetch(`${apiUrl}/api/published-posts?fields=meta&build=${Date.now()}`);
     if (!res.ok) {
       throw new Error("Failed to fetch posts for static generation");
     }

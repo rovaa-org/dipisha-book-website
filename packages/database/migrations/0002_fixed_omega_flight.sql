@@ -1,0 +1,1 @@
+CREATE INDEX `posts_status_pinned_created_idx` ON `posts` (`status`,`pinned`,`created_at`);
