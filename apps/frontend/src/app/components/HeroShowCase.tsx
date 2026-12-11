@@ -1,41 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import HeroVideo from "./HeroVideo";
 
 const HeroShowcase = () => {
   return (
     <div className="relative w-full h-screen" id="home">
       <div className="absolute inset-0">
-        {/* Mobile-first approach with responsive video sources */}
-        <div className="hidden md:block">
-          {/* Desktop video (16:9 ratio) - only loads on md screens and above */}
-          <video
-            className="absolute top-0 left-0 min-w-full h-full object-cover"
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/sister-poster.jpg" // Optional: Add a poster image
-          >
-            <source src="/sister.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-
-        <div className="block md:hidden">
-          {/* Mobile video - only loads on screens smaller than md breakpoint */}
-          <video
-            className="absolute top-0 left-0 min-w-full h-full object-cover"
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster="/sister-mobile-poster.jpg" // Optional: Add a poster image
-          >
-            <source src="/sister-mobile.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
+        <HeroVideo />
 
         <div className="absolute inset-0 bg-black/55" />
       </div>
