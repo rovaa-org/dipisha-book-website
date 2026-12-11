@@ -2,6 +2,8 @@ import { Post } from "@/app/types/post";
 import BlogCard from "../components/BlogCard";
 import { Metadata } from "next";
 
+export const dynamic = "force-static";
+
 export const metadata: Metadata = {
   title: "Blog | From My Journal",
   description:
@@ -18,7 +20,9 @@ async function getPublishedPosts(): Promise<Post[]> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
   
   try {
-    const res = await fetch(`${apiUrl}/api/published-posts`);
+    // Static exports are built once, so make sure the fetch cannot be served
+    // from a stale Next.js build cache entry.
+    const res = await fetch(`${apiUrl}/api/published-posts?build=${Date.now()}`);
     if (!res.ok) {
       throw new Error(`Failed to fetch posts: ${res.statusText}`);
     }

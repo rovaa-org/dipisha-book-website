@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import {
   ChevronLeft,
@@ -39,8 +39,10 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1.1);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [containerWidth, setContainerWidth] = useState<number>();
   const [, setIsLoading] = useState(true);
   const documentRef = useRef<HTMLDivElement>(null);
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
 
   // Load PDF.js worker on client side
   useEffect(() => {
@@ -90,34 +92,18 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
     };
   }, [numPages]);
 
-  // Responsive scale calculation
-  const calculateInitialScale = useCallback(() => {
-    if (typeof window !== "undefined") {
-      const screenWidth = window.innerWidth;
-      const screenHeight = window.innerHeight;
-
-      const baseScale = Math.min(
-        (screenWidth * 0.95) / 800,
-        (screenHeight * 0.95) / 1000,
-      );
-
-      return Math.min(Math.max(baseScale, 1), 1.5);
-    }
-    return 1;
-  }, []);
-
-  // Set initial scale on mount and resize
+  // Track the available width so PDF pages fit the container on any screen.
   useEffect(() => {
-    const initialScale = calculateInitialScale();
-    setScale(initialScale);
+    if (!container) return;
 
-    const handleResize = () => {
-      setScale(calculateInitialScale());
-    };
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width) setContainerWidth(width);
+    });
 
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, [calculateInitialScale]);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [container]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -160,12 +146,16 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
             }
           >
             <div
-              className="flex justify-center items-center overflow-auto"
-              style={{ transform: `scale(${scale})` }}
+              ref={setContainer}
+              className="w-full flex justify-center overflow-auto"
             >
               <PDFPage
                 pageNumber={pageNumber}
-                scale={1}
+                width={
+                  containerWidth
+                    ? Math.min(612 * scale, containerWidth)
+                    : undefined
+                }
                 renderTextLayer={false}
                 renderAnnotationLayer={false}
                 canvasBackground="transparent"
@@ -180,8 +170,9 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           <Button
             onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
             disabled={pageNumber <= 1}
-            className="text-pink-700 hover:bg-pink-50"
-            size="sm"
+            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            size="icon"
+            aria-label="Previous page"
           >
             <ChevronLeft size={18} />
           </Button>
@@ -195,8 +186,9 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
               setPageNumber((prev) => Math.min(prev + 1, numPages || prev))
             }
             disabled={pageNumber >= (numPages || 0)}
-            className="text-pink-700 hover:bg-pink-50"
-            size="sm"
+            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            size="icon"
+            aria-label="Next page"
           >
             <ChevronRight size={18} />
           </Button>
@@ -205,8 +197,9 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           <Button
             onClick={zoomOut}
             disabled={scale <= 1}
-            className="text-pink-700 hover:bg-pink-50"
-            size="sm"
+            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            size="icon"
+            aria-label="Zoom out"
           >
             <ZoomOut size={18} />
           </Button>
@@ -214,8 +207,9 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           <Button
             onClick={zoomIn}
             disabled={scale >= 3}
-            className="text-pink-700 hover:bg-pink-50"
-            size="sm"
+            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            size="icon"
+            aria-label="Zoom in"
           >
             <ZoomIn size={18} />
           </Button>
@@ -223,8 +217,9 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           {/* Fullscreen Toggle */}
           <Button
             onClick={toggleFullscreen}
-            className="text-pink-700 hover:bg-pink-50"
-            size="sm"
+            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            size="icon"
+            aria-label="Toggle fullscreen"
           >
             {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
           </Button>

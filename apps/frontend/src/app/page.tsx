@@ -52,15 +52,17 @@ export default function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div id="home">
-        <HeroShowCase />
-      </div>
-      <div id="blogs">
-        <BlogShowCase />
-      </div>
-      <div id="books">
-        <BooksShowcase />
-      </div>
+      <main>
+        <div id="home">
+          <HeroShowCase />
+        </div>
+        <div id="blogs">
+          <BlogShowCase />
+        </div>
+        <div id="books">
+          <BooksShowcase />
+        </div>
+      </main>
       <Footer />
     </>
   );

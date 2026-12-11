@@ -27,7 +27,7 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
         <div className="absolute top-4 right-0 z-10">
           <div className="relative">
             <div
-              className="bg-gradient-to-r from-pink-400 to-rose-400 text-white py-1 px-6 rounded-l-full shadow-lg
+              className="bg-gradient-to-r from-pink-700 to-rose-700 text-white py-1 px-6 rounded-l-full shadow-lg
                           before:content-[''] before:absolute before:right-0 before:border-t-[12px] before:border-rose-600
                           before:border-r-[12px] before:border-r-transparent before:bottom-[-12px]"
             >
@@ -71,7 +71,7 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
           {book.genre.map((g, index) => (
             <span
               key={index}
-              className="px-3 py-1 text-xs font-medium rounded-full bg-pink-100 text-pink-600"
+              className="px-3 py-1 text-xs font-medium rounded-full bg-pink-100 text-pink-700"
             >
               {g}
             </span>
@@ -95,8 +95,8 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
         >
           <Link
             href="/books/in-your-memories"
-            className="flex items-center gap-1.5 text-pink-600 font-medium text-sm hover:text-pink-700
-                       bg-pink-50 px-4 py-2 rounded-full transition-colors"
+            className="flex items-center gap-1.5 text-pink-700 font-medium text-sm hover:text-pink-800
+                       bg-pink-50 px-4 py-3 rounded-full transition-colors"
           >
             Read More <ArrowRight className="w-4 h-4" />
           </Link>

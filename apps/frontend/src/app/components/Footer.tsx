@@ -35,8 +35,9 @@ const socialLinks = [
 ];
 
 const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "Books", href: "#books" },
+  { name: "Home", href: "/" },
+  { name: "Books", href: "/#books" },
+  { name: "Journal", href: "/blog" },
 ];
 
 const Footer = () => {
@@ -61,9 +62,9 @@ const Footer = () => {
                 className="rounded-full"
               />
 
-              <h3 className="text-xl font-serif font-semibold">
+              <h2 className="text-xl font-serif font-semibold">
                 Dipisha Kalura
-              </h3>
+              </h2>
             </div>
             <p className="text-sm leading-relaxed">
               Welcome to my creative corner! I&apos;m a passionate writer who
@@ -76,13 +77,13 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h3 className="text-lg font-serif font-semibold">Explore</h3>
+            <h2 className="text-lg font-serif font-semibold">Explore</h2>
             <ul className="space-y-2">
               {navLinks.map((link) => (
                 <li key={link.name}>
                   <a
                     href={link.href}
-                    className="text-sm hover:text-white transition-colors duration-200"
+                    className="inline-flex items-center min-h-10 text-sm hover:text-white transition-colors duration-200"
                   >
                     {link.name}
                   </a>
@@ -93,9 +94,9 @@ const Footer = () => {
 
           {/* Connect Section */}
           <div className="space-y-4">
-            <h3 className="text-lg font-serif font-semibold">
+            <h2 className="text-lg font-serif font-semibold">
               Let&apos;s Connect
-            </h3>
+            </h2>
             <p className="text-sm mb-4">
               Join me on social media for daily inspiration, poetry updates, and
               behind-the-scenes glimpses of my writing journey.
@@ -107,7 +108,7 @@ const Footer = () => {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`transition-colors duration-200 ${social.hoverColor}`}
+                  className={`p-2 -m-2 transition-colors duration-200 ${social.hoverColor}`}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                   title={social.label}
