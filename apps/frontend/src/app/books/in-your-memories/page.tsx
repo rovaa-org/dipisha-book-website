@@ -11,7 +11,7 @@ import { Metadata } from "next";
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com";
 
 export const metadata: Metadata = {
-  title: "In Your Memories | Poetry Collection by Dipisha Kalura",
+  title: "In Your Memories | Poetry Collection",
   description:
     '"In Your Memories" is a collection of poems expressing the journey of always being the lover but never loved. A beautiful poetry collection exploring love, emotions, and the human experience by Dipisha Kalura.',
   keywords: [
@@ -28,35 +28,35 @@ export const metadata: Metadata = {
     title: "In Your Memories | Poetry Collection",
     description:
       '"In Your Memories" - A collection of poems expressing the journey of love and emotions by Dipisha Kalura.',
-    type: "article",
-    url: `${baseUrl}/books/in-your-memories`,
+    type: "book",
+    url: `${baseUrl}/books/in-your-memories/`,
     authors: ["Dipisha Kalura"],
-    publishedTime: "2025",
     tags: ["Love", "Poetry", "Romance", "Fantasy Fiction"],
     images: [
       {
         url: "/images/in-your-memories-cover.jpg",
-        width: 1200,
-        height: 1600,
+        width: 1410,
+        height: 2250,
         alt: "In Your Memories - Poetry Collection by Dipisha Kalura",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "In Your Memories | Poetry Collection",
     description:
       '"In Your Memories" - A collection of poems expressing the journey of love and emotions.',
     images: ["/images/in-your-memories-cover.jpg"],
   },
   alternates: {
-    canonical: `${baseUrl}/books/in-your-memories`,
+    canonical: `${baseUrl}/books/in-your-memories/`,
   },
 };
 
 const bookJsonLd = {
   "@context": "https://schema.org",
   "@type": "Book",
+  "@id": `${baseUrl}/books/in-your-memories/#book`,
   name: "In Your Memories",
   author: {
     "@type": "Person",
@@ -64,21 +64,17 @@ const bookJsonLd = {
   },
   description:
     '"In Your Memories" is a collection of poems expressing the journey of always being the lover but never loved.',
-  url: `${baseUrl}/books/in-your-memories`,
-  workExample: {
-    "@type": "Book",
-    bookEdition: "First Edition",
-    bookFormat: "https://schema.org/EBook",
-  },
+  url: `${baseUrl}/books/in-your-memories/`,
+  bookEdition: "First Edition",
+  bookFormat: "https://schema.org/EBook",
   genre: ["Love", "Poetry", "Romance", "Fantasy Fiction"],
-  datePublished: "2025",
   numberOfPages: 31,
   inLanguage: "en",
   publisher: {
     "@type": "Organization",
     name: "Dipisha Books",
   },
-  image: "/images/in-your-memories-cover.jpg",
+  image: `${baseUrl}/images/in-your-memories-cover.jpg`,
 };
 
 export default function BookDetailsPage() {

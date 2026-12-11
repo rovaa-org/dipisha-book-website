@@ -1,4 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: { absolute: "Page Not Found | Dipisha Kalura" },
+  description:
+    "The page you were looking for could not be found. Return to the home page to explore the books and journal of author and poet Dipisha Kalura.",
+  alternates: {},
+  openGraph: {
+    title: "Page Not Found | Dipisha Kalura",
+    description:
+      "The page you were looking for could not be found. Return to the home page to explore the books and journal of Dipisha Kalura.",
+    type: "website",
+    siteName: "Dipisha Kalura",
+  },
+  twitter: {
+    card: "summary",
+    title: "Page Not Found | Dipisha Kalura",
+    description:
+      "The page you were looking for could not be found. Return to the home page to explore the books and journal of Dipisha Kalura.",
+  },
+  robots: {
+    index: false,
+    follow: true,
+  },
+};
 
 export default function NotFound() {
   return (
