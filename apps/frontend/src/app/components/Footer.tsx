@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
 import {
   SiNextdotjs,
@@ -10,7 +9,6 @@ import {
   SiLinkedin,
   SiYoutube,
 } from "react-icons/si";
-import logo from "@/app/logo.png";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -56,7 +54,7 @@ const Footer = () => {
           <div className="space-y-4 col-span-1 md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
               <Image
-                src={logo}
+                src="/logo-footer.png"
                 alt="Logo"
                 width={35}
                 height={35}
@@ -104,19 +102,17 @@ const Footer = () => {
             </p>
             <div className="flex gap-4">
               {socialLinks.map((social) => (
-                <motion.a
+                <a
                   key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`p-2 -m-2 transition-colors duration-200 ${social.hoverColor}`}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+                  className={`p-2 -m-2 transition-transform duration-200 hover:scale-110 active:scale-95 ${social.hoverColor}`}
                   title={social.label}
                   aria-label={`Follow on ${social.label}`}
                 >
                   {social.icon}
-                </motion.a>
+                </a>
               ))}
             </div>
           </div>

@@ -4,15 +4,12 @@
 import { Post, PostContentNode } from "@/app/types/post";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { motion } from "framer-motion";
 
 interface BlogCardProps {
   post: Post;
 }
 
 // Helper function to extract a simple text preview from Novel's JSON content
-
-
 const getPreview = (content: PostContentNode): string => {
   if (!content || !content.content) return "Click to read more...";
 
@@ -27,7 +24,7 @@ const getPreview = (content: PostContentNode): string => {
     // Stop once we have enough text for a preview
     if (previewText.length > 150) break;
   }
-  
+
   if (previewText.length === 0) return "Click to read more...";
 
   const trimmedText = previewText.trim();
@@ -48,18 +45,13 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
       className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500"
       prefetch
     >
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 border border-pink-100 flex flex-col h-full"
-      >
+      <div className="relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 border border-pink-100 flex flex-col h-full animate-in fade-in slide-in-from-bottom-4">
         <p className="text-sm text-gray-500 mb-2">{formattedDate}</p>
         <h3 className="text-xl font-bold mb-3 text-gray-800 group-hover:text-pink-600 transition-colors">
           {post.title}
         </h3>
         <p className="text-sm text-gray-600 mb-6 flex-grow">
-          {getPreview(post.content)}
+          {post.excerpt ?? getPreview(post.content)}
         </p>
         <div className="mt-auto flex items-center justify-end">
           <span
@@ -68,7 +60,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
             Read More <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </span>
         </div>
-      </motion.div>
+      </div>
     </Link>
   );
 };
