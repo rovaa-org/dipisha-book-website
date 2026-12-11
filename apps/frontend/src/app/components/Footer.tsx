@@ -13,6 +13,7 @@ import {
 import logo from "@/app/logo.png";
 
 import Image from "next/image";
+import Link from "next/link";
 const socialLinks = [
   {
     icon: <SiInstagram size={24} />,
@@ -81,12 +82,12 @@ const Footer = () => {
             <ul className="space-y-2">
               {navLinks.map((link) => (
                 <li key={link.name}>
-                  <a
+                  <Link
                     href={link.href}
                     className="inline-flex items-center min-h-10 text-sm hover:text-white transition-colors duration-200"
                   >
                     {link.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

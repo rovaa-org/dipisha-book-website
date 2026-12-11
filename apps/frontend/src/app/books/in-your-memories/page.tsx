@@ -101,7 +101,11 @@ export default function BookDetailsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd) }}
       />
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-pink-100 px-4 py-2">
+      <div
+        role="toolbar"
+        aria-label="Book reader controls"
+        className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-pink-100 px-4 py-2"
+      >
         <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-x-4 gap-y-2">
           <Link
             href="/"
@@ -115,7 +119,7 @@ export default function BookDetailsPage() {
             <HelpSheet />
           </div>
         </div>
-      </header>
+      </div>
 
       <main className="min-h-screen pb-24">
         <div className="max-w-4xl mx-auto px-4 pt-10 pb-6 text-center">

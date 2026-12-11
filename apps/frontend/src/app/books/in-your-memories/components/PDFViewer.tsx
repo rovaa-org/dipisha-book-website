@@ -153,7 +153,7 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
                 pageNumber={pageNumber}
                 width={
                   containerWidth
-                    ? Math.min(612 * scale, containerWidth)
+                    ? Math.min(612 * scale, (containerWidth * scale) / 1.1)
                     : undefined
                 }
                 renderTextLayer={false}
