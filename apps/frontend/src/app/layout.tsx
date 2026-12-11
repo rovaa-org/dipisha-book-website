@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Crafty_Girls } from "next/font/google";
+import { Geist, Crafty_Girls } from "next/font/google";
 import "@dipisha/styles/tailwind-base.css";
 import "@dipisha/styles/prosemirror.css";
-import { cal, inter } from "./fonts"; // <-- Import our new fonts
 import SiteHeader from "./components/SiteHeader";
 // import "./globals.css";
 
@@ -10,11 +9,6 @@ const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -70,8 +64,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/logo.png",
-        width: 932,
-        height: 932,
+        width: 800,
+        height: 800,
         alt: "Dipisha Kalura - Author and Poet",
       },
     ],
@@ -109,12 +103,12 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" href="/logo.png" type="image/png" sizes="any" />
-        <link rel="apple-touch-icon" href="/logo.png" sizes="any" />
+        <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/icons/apple-touch-180.png" sizes="180x180" />
       </head>
 
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${craftyGirls.variable} ${cal.variable} ${inter.variable} antialiased`}
+        className={`${geistSans.variable} ${craftyGirls.variable} antialiased`}
       >
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-black">
           Skip to main content
