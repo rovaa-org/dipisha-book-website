@@ -86,24 +86,37 @@ describe('buildSitemapEntries', () => {
 			[post({ updatedAt: 'not-a-date' })],
 			'https://example.com',
 		);
-		expect(entries.at(-1)?.lastModified).toEqual(
-			new Date('2024-01-02T03:04:05.000Z'),
+		const blog = entries.find(
+			(entry) => entry.url === 'https://example.com/blog/',
 		);
+		expect(blog?.lastModified).toEqual(new Date('2024-01-02T03:04:05.000Z'));
 	});
 
-	it('uses updatedAt when it is valid', () => {
-		const entries = buildSitemapEntries([post()], 'https://example.com');
-		expect(entries.at(-1)?.lastModified).toEqual(
-			new Date('2024-02-03T04:05:06.000Z'),
+	it('puts the newest post date on the blog index only', () => {
+		const entries = buildSitemapEntries(
+			[
+				post({ id: 'older', updatedAt: '2024-02-03T04:05:06.000Z' }),
+				post({ id: 'newest', updatedAt: '2024-05-06T07:08:09.000Z' }),
+			],
+			'https://example.com',
 		);
+		const blog = entries.find(
+			(entry) => entry.url === 'https://example.com/blog/',
+		);
+		expect(blog?.lastModified).toEqual(new Date('2024-05-06T07:08:09.000Z'));
+		expect(entries.at(-1)?.lastModified).toBeUndefined();
+		expect(entries[0].lastModified).toBeUndefined();
 	});
 
-	it('leaves lastModified undefined when both dates are invalid', () => {
+	it('leaves lastModified off the blog index when both dates are invalid', () => {
 		const entries = buildSitemapEntries(
 			[post({ updatedAt: 'nope', createdAt: 'also-nope' })],
 			'https://example.com',
 		);
-		expect(entries.at(-1)?.lastModified).toBeUndefined();
+		const blog = entries.find(
+			(entry) => entry.url === 'https://example.com/blog/',
+		);
+		expect(blog?.lastModified).toBeUndefined();
 	});
 
 	it('keeps the static entries', () => {

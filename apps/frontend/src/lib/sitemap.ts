@@ -30,9 +30,16 @@ export function buildSitemapEntries(
   // entry, so normalize it once here.
   const baseUrl = siteUrl.replace(/\/+$/, "");
 
+  // The blog index only changes when a post changes, so it carries the newest
+  // post date. Individual post URLs stay undated to keep the sitemap lean.
+  const newestPostDate = posts.reduce<Date | undefined>((newest, post) => {
+    const date = parseDate(post.updatedAt) ?? parseDate(post.createdAt);
+    if (!date) return newest;
+    return !newest || date.getTime() > newest.getTime() ? date : newest;
+  }, undefined);
+
   const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${baseUrl}/blog/${post.id}/`,
-    lastModified: parseDate(post.updatedAt) ?? parseDate(post.createdAt),
   }));
 
   return [
@@ -45,6 +52,7 @@ export function buildSitemapEntries(
       url: `${baseUrl}/blog/`,
       changeFrequency: "weekly",
       priority: 0.8,
+      ...(newestPostDate ? { lastModified: newestPostDate } : {}),
     },
     {
       url: `${baseUrl}/books/in-your-memories/`,
