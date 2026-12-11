@@ -62,6 +62,61 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const LOGIN_LOCK_MS = 15 * 60 * 1000; // 15 minutes
 const LOGIN_ERROR = 'Invalid email or password';
 
+export { LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS, LOGIN_LOCK_MS, LOGIN_ERROR };
+
+type LoginAttemptRow = {
+	attempts: number;
+	windowStartedAt: Date | null;
+	lockedUntil: Date | null;
+};
+
+type AttemptState = {
+	attempts: number;
+	windowStartedAt: number;
+	locked: boolean;
+};
+
+// Derives the counter state for an IP. A live lock always wins; a still-valid
+// window carries its count forward; anything else starts a fresh window.
+export const computeAttemptState = (
+	row: LoginAttemptRow | null | undefined,
+	now: number,
+): AttemptState => {
+	if (!row) {
+		return { attempts: 0, windowStartedAt: now, locked: false };
+	}
+
+	if (row.lockedUntil && row.lockedUntil.getTime() > now) {
+		return {
+			attempts: row.attempts,
+			windowStartedAt: row.windowStartedAt?.getTime() ?? now,
+			locked: true,
+		};
+	}
+
+	if (row.windowStartedAt && now - row.windowStartedAt.getTime() < LOGIN_WINDOW_MS) {
+		return {
+			attempts: row.attempts,
+			windowStartedAt: row.windowStartedAt.getTime(),
+			locked: false,
+		};
+	}
+
+	return { attempts: 0, windowStartedAt: now, locked: false };
+};
+
+// Counts one more failure and starts a lock once the limit is reached.
+export const nextAttemptState = (
+	attempts: number,
+	now: number,
+): { attempts: number; lockedUntil: Date | null } => {
+	const nextAttempts = attempts + 1;
+	return {
+		attempts: nextAttempts,
+		lockedUntil: nextAttempts >= LOGIN_MAX_ATTEMPTS ? new Date(now + LOGIN_LOCK_MS) : null,
+	};
+};
+
 const sha256 = async (value: string) => {
 	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
 	return new Uint8Array(digest);
@@ -69,7 +124,7 @@ const sha256 = async (value: string) => {
 
 // Hashes both values first (so the comparison never depends on the input
 // length) and then XOR-accumulates every byte without an early exit.
-const constantTimeEqual = async (provided: string, expected: string) => {
+export const constantTimeEqual = async (provided: string, expected: string) => {
 	const [a, b] = await Promise.all([sha256(provided), sha256(expected)]);
 	let diff = 0;
 	for (let i = 0; i < a.length; i++) {
@@ -100,8 +155,7 @@ app.post('/api/login', async (c) => {
 
 	// Brute-force protection. Every DB access fails open so login keeps
 	// working even before the loginAttempts migration has been applied.
-	let attempts = 0;
-	let windowStartedAt = now;
+	let attemptState: AttemptState = { attempts: 0, windowStartedAt: now, locked: false };
 
 	try {
 		const row = await db
@@ -110,18 +164,13 @@ app.post('/api/login', async (c) => {
 			.where(eq(loginAttempts.ip, ip))
 			.get();
 
-		if (row) {
-			if (row.lockedUntil && row.lockedUntil.getTime() > now) {
-				return c.json({ error: 'Too many login attempts. Try again later.' }, 429);
-			}
-
-			if (row.windowStartedAt && now - row.windowStartedAt.getTime() < LOGIN_WINDOW_MS) {
-				attempts = row.attempts;
-				windowStartedAt = row.windowStartedAt.getTime();
-			}
-		}
+		attemptState = computeAttemptState(row, now);
 	} catch {
 		// Fail open: the counter is best-effort, never a login blocker.
+	}
+
+	if (attemptState.locked) {
+		return c.json({ error: 'Too many login attempts. Try again later.' }, 429);
 	}
 
 	// Fail closed when the admin credentials are not configured. Comparing
@@ -141,8 +190,7 @@ app.post('/api/login', async (c) => {
 	const authenticated = (emailMatch ? 1 : 0) & (passwordMatch ? 1 : 0);
 
 	if (authenticated !== 1) {
-		const nextAttempts = attempts + 1;
-		const lockedUntil = nextAttempts >= LOGIN_MAX_ATTEMPTS ? new Date(now + LOGIN_LOCK_MS) : null;
+		const { attempts: nextAttempts, lockedUntil } = nextAttemptState(attemptState.attempts, now);
 
 		try {
 			await db
@@ -150,14 +198,14 @@ app.post('/api/login', async (c) => {
 				.values({
 					ip,
 					attempts: nextAttempts,
-					windowStartedAt: new Date(windowStartedAt),
+					windowStartedAt: new Date(attemptState.windowStartedAt),
 					lockedUntil,
 				})
 				.onConflictDoUpdate({
 					target: loginAttempts.ip,
 					set: {
 						attempts: nextAttempts,
-						windowStartedAt: new Date(windowStartedAt),
+						windowStartedAt: new Date(attemptState.windowStartedAt),
 						lockedUntil,
 					},
 				});
@@ -330,7 +378,7 @@ const IMAGE_EXTENSIONS = {
 	'image/avif': 'avif',
 } as const;
 
-type ImageType = keyof typeof IMAGE_EXTENSIONS;
+export type ImageType = keyof typeof IMAGE_EXTENSIONS;
 
 const EXTENSION_TYPES: Record<string, ImageType> = {
 	jpg: 'image/jpeg',
@@ -348,7 +396,7 @@ const ascii = (bytes: Uint8Array, start: number, end: number) =>
 	String.fromCharCode(...bytes.slice(start, end));
 
 // Detects the image type from the file content, never from client headers.
-const detectImageType = (bytes: Uint8Array): ImageType | null => {
+export const detectImageType = (bytes: Uint8Array): ImageType | null => {
 	if (startsWithBytes(bytes, [0xff, 0xd8, 0xff])) return 'image/jpeg';
 	if (startsWithBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
 	if (startsWithBytes(bytes, [0x47, 0x49, 0x46, 0x38])) return 'image/gif'; // GIF87a / GIF89a
@@ -362,7 +410,7 @@ const detectImageType = (bytes: Uint8Array): ImageType | null => {
 	return null;
 };
 
-const sanitizeFilename = (raw: string, type: ImageType) => {
+export const sanitizeFilename = (raw: string, type: ImageType) => {
 	// Keep only the basename, drop path separators/control characters and any
 	// character that is not safe inside an object key.
 	const base = raw.split(/[\\/]/).pop() ?? '';
@@ -499,7 +547,7 @@ const EXCERPT_LENGTH = 160;
 /**
  * Flattens Novel/Tiptap JSON content into a plain-text excerpt.
  */
-const buildExcerpt = (content: unknown): string => {
+export const buildExcerpt = (content: unknown): string => {
 	let text = '';
 
 	const walk = (node: unknown) => {
