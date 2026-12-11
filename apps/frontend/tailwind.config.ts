@@ -13,7 +13,6 @@ export default {
   theme: {
     fontFamily: {
       "geist-sans": "var(--font-geist-sans)",
-      "geist-mono": "var(--font-geist-mono)",
       "crafty-girls": "var(--font-crafty-girls)",
     },
 

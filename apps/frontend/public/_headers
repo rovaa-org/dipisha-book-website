@@ -4,10 +4,22 @@
 /*.mp4
   Cache-Control: public, max-age=604800
 
-/*.jpg
+/images/*
   Cache-Control: public, max-age=604800
 
-/*.png
+/icons/*
+  Cache-Control: public, max-age=604800
+
+/logo.png
+  Cache-Control: public, max-age=604800
+
+/logo-footer.png
+  Cache-Control: public, max-age=604800
+
+/sister-poster.jpg
+  Cache-Control: public, max-age=604800
+
+/sister-mobile-poster.jpg
   Cache-Control: public, max-age=604800
 
 /in-your-memories.pdf

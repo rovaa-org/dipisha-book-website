@@ -51,7 +51,7 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
           {post.title}
         </h3>
         <p className="text-sm text-gray-600 mb-6 flex-grow">
-          {post.excerpt ?? getPreview(post.content)}
+          {post.excerpt || getPreview(post.content)}
         </p>
         <div className="mt-auto flex items-center justify-end">
           <span

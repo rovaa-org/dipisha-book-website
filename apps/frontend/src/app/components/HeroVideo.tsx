@@ -32,8 +32,7 @@ export default function HeroVideo() {
   if (!variant) {
     return (
       <div
-        className="absolute top-0 left-0 min-w-full h-full bg-cover bg-center"
-        style={{ backgroundImage: "url(/sister-mobile-poster.jpg)" }}
+        className="absolute top-0 left-0 min-w-full h-full bg-cover bg-center bg-[url('/sister-mobile-poster.jpg')] md:bg-[url('/sister-poster.jpg')]"
         aria-hidden="true"
       />
     );
@@ -43,6 +42,7 @@ export default function HeroVideo() {
 
   return (
     <video
+      key={variant}
       className="absolute top-0 left-0 min-w-full h-full object-cover"
       autoPlay
       loop
