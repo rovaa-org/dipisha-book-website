@@ -10,6 +10,10 @@ type Props = {
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com";
 
+function buildDescription(title: string) {
+  return `"${title}" - a post by author and poet Dipisha Kalura. Read poems, stories and reflections from her journal.`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost((await params).id);
 
@@ -20,13 +24,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const postUrl = `${baseUrl}/blog/${post.id}`;
+  const description = buildDescription(post.title);
 
   return {
     title: post.title,
-    description: `Read "${post.title}" - A blog post by Dipisha Kalura`,
+    description,
     openGraph: {
       title: post.title,
-      description: `Read "${post.title}" - A blog post by Dipisha Kalura`,
+      description,
       type: "article",
       url: postUrl,
       authors: ["Dipisha Kalura"],
@@ -37,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: post.title,
-      description: `Read "${post.title}" - A blog post by Dipisha Kalura`,
+      description,
       images: post.coverImageUrl ? [post.coverImageUrl] : [],
     },
     alternates: {
@@ -104,7 +109,7 @@ export default async function PostPage({
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
-    description: `Read "${post.title}" - A blog post by Dipisha Kalura`,
+    description: buildDescription(post.title),
     url: postUrl,
     author: {
       "@type": "Person",

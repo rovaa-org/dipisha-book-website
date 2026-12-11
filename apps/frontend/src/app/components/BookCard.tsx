@@ -1,6 +1,6 @@
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Book } from "../types/book";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -11,11 +11,6 @@ interface BookCardProps {
 
 const BookCard: React.FC<BookCardProps> = ({ book }) => {
   const [, setIsHovered] = useState(false);
-  const router = useRouter();
-
-  const handleBookClick = () => {
-    router.push(`/books/in-your-memories`);
-  };
 
   return (
     <motion.div
@@ -98,13 +93,13 @@ const BookCard: React.FC<BookCardProps> = ({ book }) => {
           className="flex items-center justify-center"
           whileHover={{ scale: 1.05 }}
         >
-          <button
+          <Link
+            href="/books/in-your-memories"
             className="flex items-center gap-1.5 text-pink-600 font-medium text-sm hover:text-pink-700
                        bg-pink-50 px-4 py-2 rounded-full transition-colors"
-            onClick={handleBookClick}
           >
             Read More <ArrowRight className="w-4 h-4" />
-          </button>
+          </Link>
         </motion.div>
       </div>
     </motion.div>
