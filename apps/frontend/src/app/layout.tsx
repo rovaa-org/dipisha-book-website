@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Crafty_Girls } from "next/font/google";
 import "@dipisha/styles/tailwind-base.css";
 import "@dipisha/styles/prosemirror.css";
 import { cal, inter } from "./fonts"; // <-- Import our new fonts
+import SiteHeader from "./components/SiteHeader";
 // import "./globals.css";
 
 const geistSans = Geist({
@@ -116,6 +117,7 @@ export default function RootLayout({
         <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-white focus:text-black">
           Skip to main content
         </a>
+        <SiteHeader />
         <div id="main-content">{children}</div>
       </body>
     </html>

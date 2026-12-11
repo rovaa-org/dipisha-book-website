@@ -3,6 +3,7 @@ import { PostViewer } from "@dipisha/ui";
 import { Post } from "@/app/types/post";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
+import Link from "next/link";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -54,7 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export async function generateStaticParams() {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
   try {
-    const res = await fetch(`${apiUrl}/api/published-posts`);
+    // Static exports are built once, so make sure the fetch cannot be served
+    // from a stale Next.js build cache entry.
+    const res = await fetch(`${apiUrl}/api/published-posts?build=${Date.now()}`);
     if (!res.ok) {
       throw new Error("Failed to fetch posts for static generation");
     }
@@ -74,8 +77,10 @@ export async function generateStaticParams() {
 async function getPost(id: string): Promise<Post | null> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8787";
   try {
+    // Static exports are built once, so make sure the fetch cannot be served
+    // from a stale Next.js build cache entry.
     // Removed revalidate option to allow for static generation
-    const res = await fetch(`${apiUrl}/api/posts/${id}`);
+    const res = await fetch(`${apiUrl}/api/posts/${id}?build=${Date.now()}`);
     if (res.status === 404) return null;
     if (!res.ok) throw new Error("Failed to fetch post");
     return res.json();
@@ -136,6 +141,14 @@ export default async function PostPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
       <div className="py-24 px-4">
+        <div className="max-w-4xl mx-auto mb-6">
+          <Link
+            href="/blog"
+            className="inline-flex items-center min-h-10 text-sm font-medium text-pink-700 hover:text-pink-900 transition-colors"
+          >
+            ← Back to Journal
+          </Link>
+        </div>
         <article className="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-lg shadow-md">
           <div className="prose prose-lg dark:prose-invert max-w-full">
             <PostViewer content={post.content} />
