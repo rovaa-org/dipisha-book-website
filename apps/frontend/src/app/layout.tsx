@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Crafty_Girls } from "next/font/google";
 import "@dipisha/styles/tailwind-base.css";
 import "@dipisha/styles/prosemirror.css";
+import "react-pdf/dist/Page/TextLayer.css";
 import SiteHeader from "./components/SiteHeader";
 // import "./globals.css";
 

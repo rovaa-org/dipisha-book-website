@@ -47,9 +47,9 @@ const BlogCard: React.FC<BlogCardProps> = ({ post }) => {
     >
       <div className="relative bg-white rounded-xl shadow-md hover:shadow-xl transition-all duration-300 p-6 border border-pink-100 flex flex-col h-full animate-in fade-in slide-in-from-bottom-4">
         <p className="text-sm text-gray-500 mb-2">{formattedDate}</p>
-        <h3 className="text-xl font-bold mb-3 text-gray-800 group-hover:text-pink-600 transition-colors">
+        <h2 className="text-xl font-bold mb-3 text-gray-800 group-hover:text-pink-600 transition-colors">
           {post.title}
-        </h3>
+        </h2>
         <p className="text-sm text-gray-600 mb-6 flex-grow">
           {post.excerpt || getPreview(post.content)}
         </p>

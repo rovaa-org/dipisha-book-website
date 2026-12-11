@@ -42,7 +42,15 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
   const [containerWidth, setContainerWidth] = useState<number>();
   const [, setIsLoading] = useState(true);
   const documentRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
+
+  // The rendered canvas is purely visual; the text layer is the accessible
+  // equivalent, so hide the canvas from assistive technology. The canvas
+  // mounts asynchronously, so onRenderSuccess also applies it once rendered.
+  useEffect(() => {
+    canvasRef.current?.setAttribute("aria-hidden", "true");
+  }, [pageNumber, scale, numPages]);
 
   // Load PDF.js worker on client side
   useEffect(() => {
@@ -150,27 +158,30 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
               className="w-full flex justify-center overflow-auto"
             >
               <PDFPage
+                canvasRef={canvasRef}
                 pageNumber={pageNumber}
                 width={
                   containerWidth
                     ? Math.min(612 * scale, (containerWidth * scale) / 1.1)
                     : undefined
                 }
-                renderTextLayer={false}
                 renderAnnotationLayer={false}
                 canvasBackground="transparent"
+                onRenderSuccess={() =>
+                  canvasRef.current?.setAttribute("aria-hidden", "true")
+                }
               />
             </div>
           </PDFDocument>
         )}
 
         {/* Floating Control Bar */}
-        <div className="fixed bottom-20 sm:bottom-16 left-1/2 transform -translate-x-1/2 bg-white shadow-lg rounded-full p-2 flex items-center space-x-2">
+        <div className="fixed bottom-20 sm:bottom-16 left-1/2 transform -translate-x-1/2 bg-white shadow-lg rounded-full p-2 flex flex-wrap items-center justify-center gap-2 w-max max-w-[calc(100vw-1rem)]">
           {/* Page Navigation */}
           <Button
             onClick={() => setPageNumber((prev) => Math.max(prev - 1, 1))}
             disabled={pageNumber <= 1}
-            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            className="h-10 w-10 shrink-0 text-pink-700 hover:bg-pink-50"
             size="icon"
             aria-label="Previous page"
           >
@@ -186,7 +197,7 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
               setPageNumber((prev) => Math.min(prev + 1, numPages || prev))
             }
             disabled={pageNumber >= (numPages || 0)}
-            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            className="h-10 w-10 shrink-0 text-pink-700 hover:bg-pink-50"
             size="icon"
             aria-label="Next page"
           >
@@ -197,7 +208,7 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           <Button
             onClick={zoomOut}
             disabled={scale <= 1}
-            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            className="h-10 w-10 shrink-0 text-pink-700 hover:bg-pink-50"
             size="icon"
             aria-label="Zoom out"
           >
@@ -207,7 +218,7 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           <Button
             onClick={zoomIn}
             disabled={scale >= 3}
-            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            className="h-10 w-10 shrink-0 text-pink-700 hover:bg-pink-50"
             size="icon"
             aria-label="Zoom in"
           >
@@ -217,7 +228,7 @@ export function PDFViewer({ pdfUrl }: { pdfUrl: string }) {
           {/* Fullscreen Toggle */}
           <Button
             onClick={toggleFullscreen}
-            className="h-10 w-10 text-pink-700 hover:bg-pink-50"
+            className="h-10 w-10 shrink-0 text-pink-700 hover:bg-pink-50"
             size="icon"
             aria-label="Toggle fullscreen"
           >
