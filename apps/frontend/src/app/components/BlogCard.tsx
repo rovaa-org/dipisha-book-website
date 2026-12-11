@@ -1,11 +1,10 @@
 // File: apps/frontend/src/app/components/BlogCard.tsx
 "use client";
 
-import { Post } from "@/app/types/post";
+import { Post, PostContentNode } from "@/app/types/post";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { type JSONContent } from "novel";
 
 interface BlogCardProps {
   post: Post;
@@ -14,7 +13,7 @@ interface BlogCardProps {
 // Helper function to extract a simple text preview from Novel's JSON content
 
 
-const getPreview = (content: JSONContent): string => {
+const getPreview = (content: PostContentNode): string => {
   if (!content || !content.content) return "Click to read more...";
 
   let previewText = "";

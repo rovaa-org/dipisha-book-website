@@ -6,6 +6,8 @@ import { cal, inter } from "./fonts"; // <-- Import our new fonts
 import SiteHeader from "./components/SiteHeader";
 // import "./globals.css";
 
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -60,7 +62,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url:     process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com",
+    url:     baseUrl,
     siteName: "Dipisha Kalura",
     title: "Dipisha Kalura | Author, Poet & Storyteller",
     description:
@@ -68,14 +70,14 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/logo.png",
-        width: 1200,
-        height: 630,
+        width: 932,
+        height: 932,
         alt: "Dipisha Kalura - Author and Poet",
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: "Dipisha Kalura | Author, Poet & Storyteller",
     description:
       "Dipisha Kalura is an author and poet. Read her debut poetry collection.",
@@ -83,7 +85,7 @@ export const metadata: Metadata = {
     creator: "@dipishakalura",
   },
   alternates: {
-    canonical: process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com",
+    canonical: `${baseUrl}/`,
   },
   robots: {
     index: true,

@@ -1,9 +1,9 @@
 // apps/frontend/src/app/blog/[id]/page.tsx
-import { PostViewer } from "@dipisha/ui";
 import { Post } from "@/app/types/post";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
+import PostContent from "./components/PostContent";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -24,27 +24,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const postUrl = `${baseUrl}/blog/${post.id}`;
-  const description = buildDescription(post.title);
+  const title = post.title.trim();
+  const postUrl = `${baseUrl}/blog/${post.id}/`;
+  const description = buildDescription(title);
 
   return {
-    title: post.title,
+    title,
     description,
     openGraph: {
-      title: post.title,
+      title,
       description,
       type: "article",
       url: postUrl,
       authors: ["Dipisha Kalura"],
       publishedTime: post.createdAt,
       modifiedTime: post.updatedAt,
-      images: post.coverImageUrl ? [post.coverImageUrl] : [],
+      images: post.coverImageUrl
+        ? [{ url: post.coverImageUrl, alt: title }]
+        : [{ url: "/logo.png", width: 932, height: 932, alt: "Dipisha Kalura" }],
     },
     twitter: {
-      card: "summary_large_image",
-      title: post.title,
+      card: post.coverImageUrl ? "summary_large_image" : "summary",
+      title,
       description,
-      images: post.coverImageUrl ? [post.coverImageUrl] : [],
+      images: post.coverImageUrl ? [post.coverImageUrl] : ["/logo.png"],
     },
     alternates: {
       canonical: postUrl,
@@ -108,13 +111,21 @@ export default async function PostPage({
     day: "numeric",
   });
 
-  const postUrl = `${baseUrl}/blog/${post.id}`;
+  const title = post.title.trim();
+  const postUrl = `${baseUrl}/blog/${post.id}/`;
+
+  // Posts normally start with their own H1 heading; only add a page-level
+  // heading when the content does not provide one.
+  const hasH1 =
+    post.content.content?.some(
+      (node) => node.type === "heading" && node.attrs?.level === 1,
+    ) ?? false;
 
   const articleJsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: post.title,
-    description: buildDescription(post.title),
+    headline: title,
+    description: buildDescription(title),
     url: postUrl,
     author: {
       "@type": "Person",
@@ -140,7 +151,7 @@ export default async function PostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <div className="py-24 px-4">
+      <main className="py-24 px-4">
         <div className="max-w-4xl mx-auto mb-6">
           <Link
             href="/blog"
@@ -151,14 +162,15 @@ export default async function PostPage({
         </div>
         <article className="max-w-4xl mx-auto bg-white p-8 md:p-12 rounded-lg shadow-md">
           <div className="prose prose-lg dark:prose-invert max-w-full">
-            <PostViewer content={post.content} />
+            {!hasH1 && <h1>{title}</h1>}
+            <PostContent content={post.content} />
             <div className="mb-2 text-center">
               <div className="border-b pb-8"></div>
               <p className="text-gray-500">Published on {formattedDate}</p>
             </div>
           </div>
         </article>
-      </div>
+      </main>
     </>
   );
 }

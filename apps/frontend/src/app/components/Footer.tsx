@@ -143,7 +143,7 @@ const Footer = () => {
                 Deepesh Kalura{" "}
               </a>{" "}
               <Heart size={16} className="text-pink-300" /> Powered by{" "}
-              <a href="http://github.com/rovaa-org"> Rovaa </a>
+              <a href="https://github.com/rovaa-org"> Rovaa </a>
             </div>
 
             <div className="text-sm text-center md:text-right">

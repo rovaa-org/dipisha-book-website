@@ -5,15 +5,9 @@ import { Metadata } from "next";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Blog | From My Journal",
+  title: "From My Journal",
   description:
     "A collection of stories, poems, and thoughts from Dipisha Kalura's writing journey. Read personal essays, poetry, and creative writing.",
-  openGraph: {
-    title: "Blog | From My Journal - Dipisha Books",
-    description:
-      "A collection of stories, poems, and thoughts from Dipisha Kalura's writing journey.",
-    type: "website",
-  },
 };
 
 async function getPublishedPosts(): Promise<Post[]> {

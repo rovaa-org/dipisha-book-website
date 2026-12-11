@@ -9,22 +9,17 @@ const jsonLd = {
     {
       "@type": "WebSite",
       "@id": "https://dipishakalura.com/#website",
-      url: "https://dipishakalura.com",
+      url: "https://dipishakalura.com/",
       name: "Dipisha Kalura",
       description:
         "Author, poet and storyteller. Read poems and stories by Dipisha Kalura.",
       publisher: { "@id": "https://dipishakalura.com/#author" },
-      potentialAction: {
-        "@type": "SearchAction",
-        target: "https://dipishakalura.com/blog?q={search_term_string}",
-        "query-input": "required name=search_term_string",
-      },
     },
     {
       "@type": "Person",
       "@id": "https://dipishakalura.com/#author",
       name: "Dipisha Kalura",
-      url: "https://dipishakalura.com",
+      url: "https://dipishakalura.com/",
       jobTitle: "Author & Poet",
       sameAs: [
         "https://instagram.com/dipishakalura",
@@ -34,10 +29,10 @@ const jsonLd = {
     },
     {
       "@type": "Book",
-      "@id": "https://dipishakalura.com/books/in-your-memories#book",
+      "@id": "https://dipishakalura.com/books/in-your-memories/#book",
       name: "In Your Memories",
       author: { "@id": "https://dipishakalura.com/#author" },
-      url: "https://dipishakalura.com/books/in-your-memories",
+      url: "https://dipishakalura.com/books/in-your-memories/",
       genre: ["Poetry", "Romance", "Fantasy Fiction"],
       description:
         "A collection of poems expressing the journey of always being the lover but never loved.",
