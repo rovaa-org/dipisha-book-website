@@ -124,10 +124,19 @@ app.post('/api/login', async (c) => {
 		// Fail open: the counter is best-effort, never a login blocker.
 	}
 
+	// Fail closed when the admin credentials are not configured. Comparing
+	// against empty strings would let an empty email/password through.
+	const adminEmail = c.env.ADMIN_EMAIL;
+	const adminPassword = c.env.ADMIN_PASS_HASH;
+	if (!adminEmail || !adminPassword) {
+		console.error('[API Auth] ADMIN_EMAIL or ADMIN_PASS_HASH is not configured');
+		return c.json({ error: 'Server configuration error' }, 500);
+	}
+
 	// Both comparisons always run, then the results are combined.
 	const [emailMatch, passwordMatch] = await Promise.all([
-		constantTimeEqual(email, c.env.ADMIN_EMAIL ?? ''),
-		constantTimeEqual(password, c.env.ADMIN_PASS_HASH ?? ''),
+		constantTimeEqual(email, adminEmail),
+		constantTimeEqual(password, adminPassword),
 	]);
 	const authenticated = (emailMatch ? 1 : 0) & (passwordMatch ? 1 : 0);
 
@@ -374,6 +383,13 @@ const sanitizeFilename = (raw: string, type: ImageType) => {
 
 app.post('/api/uploads', requireAuth, async (c) => {
 	const rawFilename = c.req.header('x-dipisha-filename') ?? 'image';
+
+	// Reject obviously oversized bodies before buffering them. The buffered
+	// length check below stays authoritative because Content-Length can lie.
+	const declaredLength = Number(c.req.header('content-length') ?? '0');
+	if (Number.isFinite(declaredLength) && declaredLength > MAX_UPLOAD_BYTES) {
+		return c.json({ error: 'File too large (max 10MB)' }, 413);
+	}
 
 	let file: ArrayBuffer;
 	try {
