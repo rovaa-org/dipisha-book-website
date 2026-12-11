@@ -1,4 +1,5 @@
 import React from "react";
+import { safeJsonLd } from "@/lib/safe-json-ld";
 import {
   Accordion,
   AccordionContent,
@@ -52,7 +53,7 @@ const AuthorFAQSection = () => {
     <section className="w-full py-12" aria-labelledby="faq-heading">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
       />
       <div className="container mx-auto px-4">
         <h2 id="faq-heading" className="text-2xl font-bold mb-6 text-center">

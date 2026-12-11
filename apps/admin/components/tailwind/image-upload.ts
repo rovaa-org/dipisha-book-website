@@ -9,7 +9,6 @@ const onUpload = (file: File) => {
     headers: {
       "content-type": file?.type || "application/octet-stream",
       "x-dipisha-filename": file?.name || "image.png",
-      "X-Custom-Auth-Key": process.env.NEXT_PUBLIC_UPLOAD_AUTH_KEY!,
     },
     body: file,
   });

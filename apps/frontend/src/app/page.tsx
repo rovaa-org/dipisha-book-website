@@ -1,3 +1,4 @@
+import { safeJsonLd } from "@/lib/safe-json-ld";
 import BooksShowcase from "../app/components/BooksShowcase";
 import Footer from "../app/components/Footer";
 import HeroShowCase from "../app/components/HeroShowCase";
@@ -45,7 +46,7 @@ export default function HomePage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <main>
         <div id="home">

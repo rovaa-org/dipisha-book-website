@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors'
 import { sign, verify } from 'hono/jwt';
 import { drizzle } from 'drizzle-orm/d1';
-import { posts } from '@dipisha/database';
+import { loginAttempts, posts } from '@dipisha/database';
 import { desc, eq} from 'drizzle-orm';
 import type { D1Database, R2Bucket} from "@cloudflare/workers-types";
 
@@ -12,13 +12,13 @@ type Bindings = {
 	JWT_SECRET: string;
 	ADMIN_EMAIL: string;
 	ADMIN_PASS_HASH: string;
-	UPLOAD_AUTH_KEY: string;
 	GITHUB_PAT:string;
 	DB: D1Database;
 	R2: R2Bucket;
 };
 type Variables = {
 	db: ReturnType<typeof drizzle>;
+	user: unknown;
 };
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>();
@@ -45,7 +45,7 @@ app.use('/api/*', cors({
         return null; // Reject requests from unauthorized origins
     },
 	credentials: true,
-	allowHeaders: ['Content-Type', 'Authorization', 'X-Custom-Auth-Key', 'x-dipisha-filename'],
+	allowHeaders: ['Content-Type', 'Authorization', 'x-dipisha-filename'],
 }))
 
 
@@ -55,21 +55,114 @@ app.use('/api/*', async (c, next) => {
 	await next();
 });
 
-const authorizeRequest = (request: Request, env: Bindings) => {
-	return request.headers.get('x-custom-auth-key') === env.UPLOAD_AUTH_KEY;
+// --- LOGIN ROUTE ---
+
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
+const LOGIN_LOCK_MS = 15 * 60 * 1000; // 15 minutes
+const LOGIN_ERROR = 'Invalid email or password';
+
+const sha256 = async (value: string) => {
+	const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+	return new Uint8Array(digest);
 };
 
+// Hashes both values first (so the comparison never depends on the input
+// length) and then XOR-accumulates every byte without an early exit.
+const constantTimeEqual = async (provided: string, expected: string) => {
+	const [a, b] = await Promise.all([sha256(provided), sha256(expected)]);
+	let diff = 0;
+	for (let i = 0; i < a.length; i++) {
+		diff |= a[i] ^ b[i];
+	}
+	return diff === 0;
+};
 
-// --- LOGIN ROUTE ---
 app.post('/api/login', async (c) => {
-	const { email, password } = await c.req.json();
+	let email: unknown;
+	let password: unknown;
 
-	const isEmailMatch = email === c.env.ADMIN_EMAIL;
-	const isPasswordMatch = password === c.env.ADMIN_PASS_HASH;
+	try {
+		const body = await c.req.json();
+		email = body?.email;
+		password = body?.password;
+	} catch {
+		return c.json({ error: LOGIN_ERROR }, 401);
+	}
 
-	if (!isEmailMatch || !isPasswordMatch) {
-		console.log(`[API Auth Failure] Email Match: ${isEmailMatch}, Password Match: ${isPasswordMatch}`);
-		return c.json({ error: 'Authentication failed. Please check your credentials.' }, 401);
+	if (typeof email !== 'string' || typeof password !== 'string') {
+		return c.json({ error: LOGIN_ERROR }, 401);
+	}
+
+	const db = c.var.db;
+	const ip = c.req.header('CF-Connecting-IP') ?? 'unknown';
+	const now = Date.now();
+
+	// Brute-force protection. Every DB access fails open so login keeps
+	// working even before the loginAttempts migration has been applied.
+	let attempts = 0;
+	let windowStartedAt = now;
+
+	try {
+		const row = await db
+			.select()
+			.from(loginAttempts)
+			.where(eq(loginAttempts.ip, ip))
+			.get();
+
+		if (row) {
+			if (row.lockedUntil && row.lockedUntil.getTime() > now) {
+				return c.json({ error: 'Too many login attempts. Try again later.' }, 429);
+			}
+
+			if (row.windowStartedAt && now - row.windowStartedAt.getTime() < LOGIN_WINDOW_MS) {
+				attempts = row.attempts;
+				windowStartedAt = row.windowStartedAt.getTime();
+			}
+		}
+	} catch {
+		// Fail open: the counter is best-effort, never a login blocker.
+	}
+
+	// Both comparisons always run, then the results are combined.
+	const [emailMatch, passwordMatch] = await Promise.all([
+		constantTimeEqual(email, c.env.ADMIN_EMAIL ?? ''),
+		constantTimeEqual(password, c.env.ADMIN_PASS_HASH ?? ''),
+	]);
+	const authenticated = (emailMatch ? 1 : 0) & (passwordMatch ? 1 : 0);
+
+	if (authenticated !== 1) {
+		const nextAttempts = attempts + 1;
+		const lockedUntil = nextAttempts >= LOGIN_MAX_ATTEMPTS ? new Date(now + LOGIN_LOCK_MS) : null;
+
+		try {
+			await db
+				.insert(loginAttempts)
+				.values({
+					ip,
+					attempts: nextAttempts,
+					windowStartedAt: new Date(windowStartedAt),
+					lockedUntil,
+				})
+				.onConflictDoUpdate({
+					target: loginAttempts.ip,
+					set: {
+						attempts: nextAttempts,
+						windowStartedAt: new Date(windowStartedAt),
+						lockedUntil,
+					},
+				});
+		} catch {
+			// Fail open on DB errors.
+		}
+
+		return c.json({ error: LOGIN_ERROR }, 401);
+	}
+
+	try {
+		await db.delete(loginAttempts).where(eq(loginAttempts.ip, ip));
+	} catch {
+		// Fail open on DB errors.
 	}
 
 	// Create JWT payload
@@ -81,8 +174,6 @@ app.post('/api/login', async (c) => {
 
 	const token = await sign(payload, c.env.JWT_SECRET);
 
-	console.log(`[API] Login successful for ${email}`);
-
 	return c.json({ 
 		message: 'Logged in successfully',
 		token: token,
@@ -90,17 +181,23 @@ app.post('/api/login', async (c) => {
 	});
 });
 
+const getBearerToken = (c: any) => {
+	const authHeader = c.req.header('Authorization');
+	if (!authHeader || !authHeader.startsWith('Bearer ')) {
+		return null;
+	}
+	return authHeader.substring(7); // Remove 'Bearer ' prefix
+};
+
 const requireAuth = async (c: any, next: any) => {
 	try {
-		// Check for Authorization header
-		const authHeader = c.req.header('Authorization');
-		if (!authHeader || !authHeader.startsWith('Bearer ')) {
+		const token = getBearerToken(c);
+		if (!token) {
 			return c.json({ error: 'Authorization header required' }, 401);
 		}
 
-		const token = authHeader.substring(7); // Remove 'Bearer ' prefix
-		const payload = await verify(token, c.env.JWT_SECRET);
-		
+		const payload = await verify(token, c.env.JWT_SECRET, 'HS256');
+
 		if (!payload) {
 			return c.json({ error: 'Invalid token' }, 401);
 		}
@@ -114,8 +211,22 @@ const requireAuth = async (c: any, next: any) => {
 	}
 };
 
+// Attaches the user when a valid token is present, but never rejects the
+// request: anonymous visitors keep getting through as guests.
+const optionalAuth = async (c: any, next: any) => {
+	try {
+		const token = getBearerToken(c);
+		if (token) {
+			c.set('user', await verify(token, c.env.JWT_SECRET, 'HS256'));
+		}
+	} catch {
+		// Invalid or expired token: continue as anonymous.
+	}
+	await next();
+};
 
-app.get('/api/posts', async (c) => {
+
+app.get('/api/posts', requireAuth, async (c) => {
 	const db = c.var.db;
 	try {
 		const allPosts = await db.select().from(posts).all();
@@ -127,13 +238,15 @@ app.get('/api/posts', async (c) => {
 });
 
 
-app.get('/api/posts/:id', async (c) => {
+app.get('/api/posts/:id', optionalAuth, async (c) => {
 	const db = c.var.db;
 	const id = c.req.param('id');
 
 	try {
 		const post = await db.select().from(posts).where(eq(posts.id, id)).get();
-		if (!post) {
+		// Drafts are only visible to authenticated admins; anonymous visitors
+		// get the same 404 as a missing post so drafts cannot be discovered.
+		if (!post || (post.status !== 'published' && !c.get('user'))) {
 			return c.json({ error: 'Post not found' }, 404);
 		}
 		return c.json(post);
@@ -143,12 +256,8 @@ app.get('/api/posts/:id', async (c) => {
 	}
 });
 
-app.use('/api/posts/*', requireAuth);
-app.use('/api/uploads', requireAuth);
 
-
-
-app.put('/api/posts/:id', async (c) => {
+app.put('/api/posts/:id', requireAuth, async (c) => {
 	const db = c.var.db;
 	const id = c.req.param('id');
 	const content = await c.req.json();
@@ -184,7 +293,7 @@ app.put('/api/posts/:id', async (c) => {
 	}
 });
 
-app.delete('/api/posts/:id', async (c) => {
+app.delete('/api/posts/:id', requireAuth, async (c) => {
 	const db = c.var.db;
 	const id = c.req.param('id');
 
@@ -202,17 +311,116 @@ app.delete('/api/posts/:id', async (c) => {
 	}
 });
 
-app.post('/api/uploads', async (c) => {
-	if (!authorizeRequest(c.req.raw, c.env)) {
-		return c.json({ error: 'Forbidden' }, 403);
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+
+const IMAGE_EXTENSIONS = {
+	'image/jpeg': 'jpg',
+	'image/png': 'png',
+	'image/webp': 'webp',
+	'image/gif': 'gif',
+	'image/avif': 'avif',
+} as const;
+
+type ImageType = keyof typeof IMAGE_EXTENSIONS;
+
+const EXTENSION_TYPES: Record<string, ImageType> = {
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	png: 'image/png',
+	webp: 'image/webp',
+	gif: 'image/gif',
+	avif: 'image/avif',
+};
+
+const startsWithBytes = (bytes: Uint8Array, signature: number[]) =>
+	signature.every((byte, index) => bytes[index] === byte);
+
+const ascii = (bytes: Uint8Array, start: number, end: number) =>
+	String.fromCharCode(...bytes.slice(start, end));
+
+// Detects the image type from the file content, never from client headers.
+const detectImageType = (bytes: Uint8Array): ImageType | null => {
+	if (startsWithBytes(bytes, [0xff, 0xd8, 0xff])) return 'image/jpeg';
+	if (startsWithBytes(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png';
+	if (startsWithBytes(bytes, [0x47, 0x49, 0x46, 0x38])) return 'image/gif'; // GIF87a / GIF89a
+	if (bytes.length >= 12 && ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 12) === 'WEBP') {
+		return 'image/webp';
+	}
+	if (bytes.length >= 12 && ascii(bytes, 4, 8) === 'ftyp') {
+		const brands = ascii(bytes, 8, Math.min(bytes.length, 32));
+		if (brands.includes('avif') || brands.includes('avis')) return 'image/avif';
+	}
+	return null;
+};
+
+const sanitizeFilename = (raw: string, type: ImageType) => {
+	// Keep only the basename, drop path separators/control characters and any
+	// character that is not safe inside an object key.
+	const base = raw.split(/[\\/]/).pop() ?? '';
+	const cleaned = base
+		.replace(/[\u0000-\u001f\u007f]/g, '')
+		.replace(/[^a-zA-Z0-9._-]/g, '_');
+
+	const match = /^(.+)\.([a-zA-Z0-9]+)$/.exec(cleaned);
+	const extension = match?.[2]?.toLowerCase() ?? '';
+	const name = (match?.[1] ?? cleaned).replace(/^[._-]+/, '').slice(0, 80) || 'image';
+
+	// Only keep the client extension when it is whitelisted and matches the
+	// verified content type; otherwise force the canonical extension.
+	const finalExtension = EXTENSION_TYPES[extension] === type ? extension : IMAGE_EXTENSIONS[type];
+
+	return `${name}.${finalExtension}`;
+};
+
+app.post('/api/uploads', requireAuth, async (c) => {
+	const rawFilename = c.req.header('x-dipisha-filename') ?? 'image';
+
+	let file: ArrayBuffer;
+	try {
+		file = await c.req.arrayBuffer();
+	} catch {
+		return c.json({ error: 'Invalid upload body' }, 400);
 	}
 
-	const filename = c.req.header('x-dipisha-Filename') || `image-${Date.now()}`;
-	
+	if (file.byteLength === 0) {
+		return c.json({ error: 'Empty upload' }, 400);
+	}
+	if (file.byteLength > MAX_UPLOAD_BYTES) {
+		return c.json({ error: 'File too large (max 10MB)' }, 413);
+	}
+
+	const bytes = new Uint8Array(file);
+	const type = detectImageType(bytes);
+	if (!type) {
+		return c.json({ error: 'Unsupported image type' }, 415);
+	}
+
+	// The declared type may only be a whitelisted image type that matches the
+	// actual file content; anything else is rejected.
+	const declared = (c.req.header('content-type') ?? '').split(';')[0].trim().toLowerCase();
+	if (declared && declared !== 'application/octet-stream') {
+		if (!(declared in IMAGE_EXTENSIONS)) {
+			return c.json({ error: 'Unsupported image type' }, 415);
+		}
+		if (declared !== type) {
+			return c.json({ error: 'File content does not match its type' }, 415);
+		}
+	}
+
+	const safeName = sanitizeFilename(rawFilename, type);
+	const key = `uploads/${crypto.randomUUID()}-${safeName}`;
+
 	try {
-		const object = await c.env.R2.put(filename, c.req.raw.body, {
-			httpMetadata: c.req.raw.headers,
+		const object = await c.env.R2.put(key, file, {
+			httpMetadata: {
+				contentType: type,
+				cacheControl: 'public, max-age=31536000, immutable',
+			},
 		});
+
+		if (!object) {
+			return c.json({ error: 'Failed to upload image' }, 500);
+		}
 
 		const publicUrl = `https://pub-aa79c46eef5149deb47cea3e1ca9b261.r2.dev/${object.key}`;
 
@@ -223,7 +431,7 @@ app.post('/api/uploads', async (c) => {
 	}
 });
 
-app.patch('/api/posts/:id/cover', async (c) => {
+app.patch('/api/posts/:id/cover', requireAuth, async (c) => {
 	const db = c.var.db;
 	const id = c.req.param('id');
 	const { coverImageUrl } = await c.req.json<{ coverImageUrl: string }>();
@@ -245,7 +453,7 @@ app.patch('/api/posts/:id/cover', async (c) => {
 	}
 });
 
-app.patch('/api/posts/:id/status', async (c) => {
+app.patch('/api/posts/:id/status', requireAuth, async (c) => {
 	const db = c.var.db;
 	const id = c.req.param('id');
 	const { status } = await c.req.json<{ status: 'published' | 'draft' }>();
@@ -353,7 +561,7 @@ app.get('/api/published-posts', async (c) => {
 });
 
 
-app.post('/api/trigger-rebuild', async (c) => {
+app.post('/api/trigger-rebuild', requireAuth, async (c) => {
 	const owner = 'rovaa-org'; // Your GitHub username or organization
 	const repo = 'dipisha-book-website'; // Your repository name
 	const workflow_id = 'deploy-frontend.yml'; // The filename of the workflow

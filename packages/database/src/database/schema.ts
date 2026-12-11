@@ -27,3 +27,12 @@ export const posts = sqliteTable(
     ),
   ],
 );
+
+export const loginAttempts = sqliteTable("login_attempts", {
+  ip: text("ip").primaryKey(),
+  attempts: integer("attempts").notNull().default(0),
+  windowStartedAt: integer("window_started_at", { mode: "timestamp" })
+    .notNull()
+    .default(sql`(strftime('%s', 'now'))`),
+  lockedUntil: integer("locked_until", { mode: "timestamp" }),
+});

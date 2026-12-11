@@ -1,3 +1,11 @@
+# Security headers for every route. No Cache-Control here on purpose: HTML
+# keeps its default caching and the specific asset rules stay below.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
