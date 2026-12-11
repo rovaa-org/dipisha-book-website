@@ -28,7 +28,7 @@ export default withSentryConfig(nextConfig, {
   widenClientFileUpload: true,
   webpack: {
     reactComponentAnnotation: {
-      enabled: true,
+      enabled: false,
     },
   },
   sourcemaps: {
