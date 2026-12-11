@@ -7,6 +7,7 @@ import { BookDetailsSheet } from "./components/BookDetailsSheet";
 import { HelpSheet } from "./components/HelpSheet";
 import Link from "next/link";
 import { Metadata } from "next";
+import { safeJsonLd } from "@/lib/safe-json-ld";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://dipishakalura.com";
 
@@ -95,7 +96,7 @@ export default function BookDetailsPage() {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(bookJsonLd) }}
       />
       <main className="min-h-screen pb-24">
         <div

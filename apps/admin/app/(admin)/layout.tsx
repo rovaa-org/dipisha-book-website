@@ -29,9 +29,28 @@ export default function AdminLayout({
 		const token = localStorage.getItem("auth_token");
 		if (!token) {
 			router.push("/login");
-		} else {
-			setIsVerified(true);
+			return;
 		}
+
+		// UX only, not a security boundary: the API verifies the JWT on every
+		// protected request. This just avoids showing the admin shell for an
+		// obviously expired token.
+		try {
+			const payload = JSON.parse(
+				atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")),
+			);
+			if (typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()) {
+				localStorage.removeItem("auth_token");
+				router.push("/login");
+				return;
+			}
+		} catch {
+			localStorage.removeItem("auth_token");
+			router.push("/login");
+			return;
+		}
+
+		setIsVerified(true);
 	}, [router]);
 
 	if (!isVerified) {

@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
 			},
 		];
 	},
-	productionBrowserSourceMaps: true,
+	productionBrowserSourceMaps: false,
 };
 
 module.exports = nextConfig;

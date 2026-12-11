@@ -3,6 +3,7 @@ import { Post } from "@/app/types/post";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import Link from "next/link";
+import { safeJsonLd } from "@/lib/safe-json-ld";
 import PostContent from "./components/PostContent";
 
 type Props = {
@@ -149,7 +150,7 @@ export default async function PostPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
       />
       <main className="py-24 px-4">
         <div className="max-w-4xl mx-auto mb-6">

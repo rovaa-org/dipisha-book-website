@@ -9,7 +9,6 @@ const onUpload = (file: File) => {
     headers: {
       "content-type": file?.type || "application/octet-stream",
       "x-dipisha-filename": file?.name || "image.png",
-      "X-Custom-Auth-Key": process.env.NEXT_PUBLIC_UPLOAD_AUTH_KEY!,
     },
     body: file,
   });
@@ -47,8 +46,8 @@ export const uploadFn = createImageUpload({
       toast.error("File type not supported.");
       return false;
     }
-    if (file.size / 1024 / 1024 > 20) {
-      toast.error("File size too big (max 20MB).");
+    if (file.size / 1024 / 1024 > 10) {
+      toast.error("File size too big (max 10MB).");
       return false;
     }
     return true;
