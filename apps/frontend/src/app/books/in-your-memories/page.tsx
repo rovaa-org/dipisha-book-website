@@ -97,27 +97,27 @@ export default function BookDetailsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(bookJsonLd) }}
       />
-      <div
-        role="toolbar"
-        aria-label="Book reader controls"
-        className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-pink-100 px-4 py-2"
-      >
-        <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-x-4 gap-y-2">
-          <Link
-            href="/"
-            className="inline-flex items-center min-h-10 text-sm text-pink-700 hover:text-pink-900 font-medium"
-          >
-            <span className="flex items-center gap-2">← Back to Library</span>
-          </Link>
+      <main className="min-h-screen pb-24">
+        <div
+          role="toolbar"
+          aria-label="Book reader controls"
+          className="sticky top-0 z-40 bg-white/90 backdrop-blur-sm border-b border-pink-100 px-4 py-2"
+        >
+          <div className="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-x-4 gap-y-2">
+            <Link
+              href="/"
+              className="inline-flex items-center min-h-10 text-sm text-pink-700 hover:text-pink-900 font-medium"
+            >
+              <span className="flex items-center gap-2">← Back to Library</span>
+            </Link>
 
-          <div className="flex items-center space-x-2">
-            <BookDetailsSheet bookDetails={bookDetails} />
-            <HelpSheet />
+            <div className="flex flex-wrap items-center gap-2">
+              <BookDetailsSheet bookDetails={bookDetails} />
+              <HelpSheet />
+            </div>
           </div>
         </div>
-      </div>
 
-      <main className="min-h-screen pb-24">
         <div className="max-w-4xl mx-auto px-4 pt-10 pb-6 text-center">
           <h1 className="font-serif text-3xl md:text-4xl font-bold text-pink-700">
             In Your Memories

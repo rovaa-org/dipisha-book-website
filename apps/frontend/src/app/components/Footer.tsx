@@ -14,19 +14,19 @@ import Image from "next/image";
 import Link from "next/link";
 const socialLinks = [
   {
-    icon: <SiInstagram size={24} />,
+    icon: <SiInstagram size={24} aria-hidden="true" />,
     href: "https://instagram.com",
     label: "Instagram",
     hoverColor: "hover:text-pink-300",
   },
   {
-    icon: <SiLinkedin size={24} />,
+    icon: <SiLinkedin size={24} aria-hidden="true" />,
     href: "https://www.linkedin.com/in/dipisha-kalura91304/",
     label: "LinkedIn",
     hoverColor: "hover:text-blue-300",
   },
   {
-    icon: <SiYoutube size={24} />,
+    icon: <SiYoutube size={24} aria-hidden="true" />,
     href: "https://www.youtube.com/@itsmelupa",
     label: "YouTube",
     hoverColor: "hover:text-red-300",
@@ -123,11 +123,11 @@ const Footer = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
             <div className="flex items-center gap-4 justify-center md:justify-start">
               <div className="flex items-center gap-2">
-                <SiNextdotjs className="w-5 h-5" />
+                <SiNextdotjs className="w-5 h-5" aria-hidden="true" />
                 <span className="text-sm">Next.js</span>
               </div>
               <div className="flex items-center gap-2">
-                <SiCloudflare className="w-5 h-5" />
+                <SiCloudflare className="w-5 h-5" aria-hidden="true" />
                 <span className="text-sm">Cloudflare</span>
               </div>
             </div>
@@ -138,7 +138,7 @@ const Footer = () => {
                 {" "}
                 Deepesh Kalura{" "}
               </a>{" "}
-              <Heart size={16} className="text-pink-300" /> Powered by{" "}
+              <Heart size={16} className="text-pink-300" aria-hidden="true" /> Powered by{" "}
               <a href="https://github.com/rovaa-org"> Rovaa </a>
             </div>
 

@@ -27,7 +27,7 @@ const HeroShowcase = () => {
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="#books"
-              className="inline-flex items-center justify-center rounded-full bg-pink-500 px-6 py-3 font-medium text-white transition-colors hover:bg-pink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2"
+              className="inline-flex items-center justify-center rounded-full bg-pink-600 px-6 py-3 font-medium text-white transition-colors hover:bg-pink-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300 focus-visible:ring-offset-2"
             >
               Explore My Books
             </Link>
@@ -36,7 +36,7 @@ const HeroShowcase = () => {
               aria-label="Scroll down to the Journal"
               className="inline-flex h-10 w-10 items-center justify-center rounded-full text-pink-50 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-300"
             >
-              <ChevronDown className="animate-bounce" aria-hidden />
+              <ChevronDown className="animate-bounce motion-reduce:animate-none" aria-hidden />
             </a>
           </div>
         </div>
