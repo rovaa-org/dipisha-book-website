@@ -22,8 +22,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/logo.png",
-        width: 932,
-        height: 932,
+        width: 800,
+        height: 800,
         alt: "Dipisha Kalura",
       },
     ],

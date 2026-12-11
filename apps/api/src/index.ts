@@ -269,8 +269,54 @@ app.patch('/api/posts/:id/status', async (c) => {
 });
 
 // --- PUBLIC ENDPOINTS ---
+
+const EXCERPT_LENGTH = 160;
+
+/**
+ * Flattens Novel/Tiptap JSON content into a plain-text excerpt.
+ */
+const buildExcerpt = (content: unknown): string => {
+	let text = '';
+
+	const walk = (node: unknown) => {
+		if (text.length >= EXCERPT_LENGTH || node == null) return;
+
+		if (Array.isArray(node)) {
+			for (const child of node) walk(child);
+			return;
+		}
+
+		if (typeof node !== 'object') return;
+
+		const { text: nodeText, content: nodeContent } = node as {
+			text?: unknown;
+			content?: unknown;
+		};
+
+		if (typeof nodeText === 'string') {
+			text += nodeText;
+		}
+
+		if (Array.isArray(nodeContent)) {
+			for (const child of nodeContent) walk(child);
+			// Keep words from adjacent blocks separated.
+			text += ' ';
+		}
+	};
+
+	walk(content);
+
+	return text.replace(/\s+/g, ' ').trim().slice(0, EXCERPT_LENGTH).trim();
+};
+
 app.get('/api/published-posts', async (c) => {
 	const db = c.var.db;
+	const fields = c.req.query('fields');
+
+	if (fields !== undefined && fields !== 'meta' && fields !== 'list') {
+		return c.json({ error: "Invalid fields value. Use 'meta' or 'list'." }, 400);
+	}
+
 	try {
 		const publishedPosts = await db
 			.select()
@@ -278,6 +324,27 @@ app.get('/api/published-posts', async (c) => {
 			.where(eq(posts.status, 'published'))
 			.orderBy(desc(posts.pinned), desc(posts.createdAt))
 			.all();
+
+		if (fields === 'meta' || fields === 'list') {
+			return c.json(
+				publishedPosts.map((post) => {
+					const meta = {
+						id: post.id,
+						title: post.title,
+						status: post.status,
+						pinned: post.pinned,
+						createdAt: post.createdAt,
+						updatedAt: post.updatedAt,
+						coverImageUrl: post.coverImageUrl,
+					};
+
+					return fields === 'list'
+						? { ...meta, excerpt: buildExcerpt(post.content) }
+						: meta;
+				}),
+			);
+		}
+
 		return c.json(publishedPosts);
 	} catch (err) {
 		console.error(err);

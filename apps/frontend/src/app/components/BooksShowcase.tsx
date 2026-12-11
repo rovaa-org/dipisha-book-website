@@ -1,6 +1,5 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
 import { PenTool } from "lucide-react";
 import cover from "@/assets/In Your Memories.jpg";
 import { Book } from "../types/book";
@@ -24,11 +23,7 @@ const booksData: Book[] = [
 
 // EmptyState Component
 const EmptyState: React.FC = () => (
-  <motion.div
-    initial={{ opacity: 0 }}
-    animate={{ opacity: 1 }}
-    className="col-span-full min-h-[600px] flex flex-col items-center justify-center p-12 text-center  rounded-lg"
-  >
+  <div className="col-span-full min-h-[600px] flex flex-col items-center justify-center p-12 text-center  rounded-lg animate-in fade-in">
     <PenTool className="w-16 h-16 text-pink-300 mb-4" />
     <h3 className="text-xl font-serif font-bold text-gray-800 mb-2">
       Work in Progress
@@ -37,7 +32,7 @@ const EmptyState: React.FC = () => (
       New stories are currently being crafted with love and dedication. Check
       back soon for upcoming literary adventures!
     </p>
-  </motion.div>
+  </div>
 );
 
 // BooksShowcase Component
@@ -55,20 +50,13 @@ const BooksShowcase: React.FC = () => {
           <div className="w-32 h-1 bg-gradient-to-r from-pink-400 to-purple-400 mx-auto rounded-full" />
         </div>
 
-        <AnimatePresence>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
-          >
-            {booksData.length > 0 ? (
-              booksData.map((book) => <BookCard key={book.id} book={book} />)
-            ) : (
-              <EmptyState />
-            )}
-          </motion.div>
-        </AnimatePresence>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4">
+          {booksData.length > 0 ? (
+            booksData.map((book) => <BookCard key={book.id} book={book} />)
+          ) : (
+            <EmptyState />
+          )}
+        </div>
       </div>
     </div>
   );

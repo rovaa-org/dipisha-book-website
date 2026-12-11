@@ -110,6 +110,8 @@ function renderNode(node: PostContentNode | undefined, key: string): ReactNode {
           key={key}
           src={src}
           alt={stringAttr(node.attrs, "alt") ?? ""}
+          loading="lazy"
+          decoding="async"
         />
       );
     }
