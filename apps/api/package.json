@@ -3,7 +3,8 @@
 	"private": true,
 	"scripts": {
 		"dev": "wrangler dev src/index.ts",
-		"deploy": "pnpm wrangler deploy"
+		"deploy": "pnpm wrangler deploy",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@dipisha/database": "workspace:^",
@@ -11,6 +12,7 @@
 		"hono": "^4.13.24"
 	},
 	"devDependencies": {
-		"@cloudflare/workers-types": "^4.20250830.0"
+		"@cloudflare/workers-types": "^4.20250830.0",
+		"vitest": "3.2.4"
 	}
 }
